@@ -1,0 +1,41 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16
+    container_name: team_intelligence_db
+    environment:
+      POSTGRES_DB: team_intelligence_agent
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - team_intelligence_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: team_intelligence_api
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/team_intelligence_agent
+      PORT: 8080
+      NOTION_API_KEY: ${NOTION_API_KEY}
+      NOTION_WORKSPACE_ID: ${NOTION_WORKSPACE_ID}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./apps/api:/app
+    working_dir: /app
+
+volumes:
+  team_intelligence_pgdata:

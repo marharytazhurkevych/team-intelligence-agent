@@ -1,0 +1,16 @@
+{
+  "brands": [
+    {
+      "name": "Нова пошта",
+      "serpQueries": ["Нова пошта відгуки", "Нова пошта проблеми", "Нова пошта підтримка"]
+    },
+    {
+      "name": "Rozetka",
+      "serpQueries": ["Rozetka відгуки", "Rozetka доставка", "Rozetka повернення"]
+    },
+    {
+      "name": "Monobank",
+      "serpQueries": ["Monobank відгуки", "Monobank проблеми", "Monobank support"]
+    }
+  ]
+}

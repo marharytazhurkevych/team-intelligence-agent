@@ -1,0 +1,21 @@
+{
+  "name": "reputation-guardian",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "dev:api": "npm --workspace=@rg/api run dev",
+    "build:api": "npm --workspace=@rg/api run build",
+    "start:api": "npm --workspace=@rg/api run start",
+    "typecheck": "tsc -p tsconfig.base.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.5.4"
+  }
+}

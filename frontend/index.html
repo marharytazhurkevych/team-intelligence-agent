@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Intelligence Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 5px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .tab.active {
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .error {
+            background: #fee;
+            border-left-color: #e74c3c;
+            color: #c0392b;
+        }
+
+        .success {
+            background: #efe;
+            border-left-color: #27ae60;
+            color: #27ae60;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .qa-answer {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .confidence {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .confidence.high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .confidence.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence.low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .citations {
+            margin-top: 15px;
+        }
+
+        .citation {
+            background: white;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+
+        .note-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .note-meta {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .priority {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .priority.high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .priority.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .priority.low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .module-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .module-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .module-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e1e5e9;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Team Intelligence Agent</h1>
+            <p>Ваш помічник для роботи зі знаннями команди</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('qa')">Knowledge Q&A</button>
+            <button class="tab" onclick="showTab('learning')">SkillSmith</button>
+            <button class="tab" onclick="showTab('memory')">Team Memory</button>
+            <button class="tab" onclick="showTab('setup')">Налаштування</button>
+        </div>
+
+        <div class="content">
+            <!-- Knowledge Q&A Tab -->
+            <div id="qa" class="tab-content active">
+                <h2>💬 Knowledge Q&A</h2>
+                <p>Задайте питання про ваші знання та отримайте відповіді з цитатами</p>
+                
+                <div class="form-group">
+                    <label for="qa-question">Ваше питання:</label>
+                    <textarea id="qa-question" rows="3" placeholder="Наприклад: Як налаштувати CI/CD pipeline?"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="qa-user-id">User ID:</label>
+                    <input type="text" id="qa-user-id" placeholder="Введіть ваш User ID">
+                </div>
+                
+                <div class="form-group">
+                    <label for="qa-team-id">Team ID:</label>
+                    <input type="text" id="qa-team-id" placeholder="Введіть Team ID">
+                </div>
+                
+                <button class="btn" onclick="askQuestion()">Задати питання</button>
+                
+                <div id="qa-result"></div>
+            </div>
+
+            <!-- Learning Tab -->
+            <div id="learning" class="tab-content">
+                <h2>🎓 SkillSmith - Персональне навчання</h2>
+                <p>Створюйте та проходьте навчальні модулі</p>
+                
+                <div class="form-group">
+                    <label for="learning-title">Назва модуля:</label>
+                    <input type="text" id="learning-title" placeholder="Наприклад: Основи React">
+                </div>
+                
+                <div class="form-group">
+                    <label for="learning-description">Опис:</label>
+                    <textarea id="learning-description" rows="2" placeholder="Короткий опис модуля"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="learning-duration">Тривалість (хвилини):</label>
+                    <input type="number" id="learning-duration" value="30" min="1" max="60">
+                </div>
+                
+                <div class="form-group">
+                    <label for="learning-team-id">Team ID:</label>
+                    <input type="text" id="learning-team-id" placeholder="Введіть Team ID">
+                </div>
+                
+                <button class="btn" onclick="generateLearningModule()">Створити модуль з AI</button>
+                
+                <div id="learning-result"></div>
+            </div>
+
+            <!-- Team Memory Tab -->
+            <div id="memory" class="tab-content">
+                <h2>📝 Team Memory Agent</h2>
+                <p>Зберігайте та керуйте ідеями команди</p>
+                
+                <div class="form-group">
+                    <label for="memory-title">Заголовок нотатки:</label>
+                    <input type="text" id="memory-title" placeholder="Короткий заголовок">
+                </div>
+                
+                <div class="form-group">
+                    <label for="memory-content">Зміст:</label>
+                    <textarea id="memory-content" rows="4" placeholder="Ваша ідея або нотатка..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="memory-tags">Теги (через кому):</label>
+                    <input type="text" id="memory-tags" placeholder="наприклад: ідея, важливо, розробка">
+                </div>
+                
+                <div class="form-group">
+                    <label for="memory-priority">Пріоритет:</label>
+                    <select id="memory-priority">
+                        <option value="low">Низький</option>
+                        <option value="medium" selected>Середній</option>
+                        <option value="high">Високий</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="memory-user-id">User ID:</label>
+                    <input type="text" id="memory-user-id" placeholder="Введіть ваш User ID">
+                </div>
+                
+                <div class="form-group">
+                    <label for="memory-team-id">Team ID:</label>
+                    <input type="text" id="memory-team-id" placeholder="Введіть Team ID">
+                </div>
+                
+                <button class="btn" onclick="createNote()">Створити нотатку</button>
+                
+                <div id="memory-result"></div>
+            </div>
+
+            <!-- Setup Tab -->
+            <div id="setup" class="tab-content">
+                <h2>⚙️ Налаштування</h2>
+                <p>Створіть команду та користувачів для початку роботи</p>
+                
+                <h3>Створити команду</h3>
+                <div class="form-group">
+                    <label for="setup-team-name">Назва команди:</label>
+                    <input type="text" id="setup-team-name" placeholder="Моя команда">
+                </div>
+                
+                <div class="form-group">
+                    <label for="setup-notion-workspace">Notion Workspace ID (опціонально):</label>
+                    <input type="text" id="setup-notion-workspace" placeholder="ID вашого Notion workspace">
+                </div>
+                
+                <button class="btn" onclick="createTeam()">Створити команду</button>
+                
+                <h3 style="margin-top: 30px;">Створити користувача</h3>
+                <div class="form-group">
+                    <label for="setup-user-email">Email:</label>
+                    <input type="email" id="setup-user-email" placeholder="user@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="setup-user-name">Ім'я:</label>
+                    <input type="text" id="setup-user-name" placeholder="Ваше ім'я">
+                </div>
+                
+                <div class="form-group">
+                    <label for="setup-user-team-id">Team ID:</label>
+                    <input type="text" id="setup-user-team-id" placeholder="ID команди">
+                </div>
+                
+                <div class="form-group">
+                    <label for="setup-user-role">Роль:</label>
+                    <input type="text" id="setup-user-role" placeholder="Developer, Manager, etc.">
+                </div>
+                
+                <button class="btn" onclick="createUser()">Створити користувача</button>
+                
+                <div id="setup-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api/v1';
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        function showResult(elementId, content, type = 'result') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="${type}">${content}</div>`;
+        }
+
+        function showLoading(elementId) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = '<div class="loading"><div class="spinner"></div>Обробка...</div>';
+        }
+
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                };
+                
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+                
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(result.error || 'API Error');
+                }
+                
+                return result;
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        async function askQuestion() {
+            const question = document.getElementById('qa-question').value;
+            const userId = document.getElementById('qa-user-id').value;
+            const teamId = document.getElementById('qa-team-id').value;
+            
+            if (!question || !userId || !teamId) {
+                showResult('qa-result', 'Будь ласка, заповніть всі поля', 'error');
+                return;
+            }
+            
+            showLoading('qa-result');
+            
+            try {
+                const result = await apiCall('/qa/ask', 'POST', {
+                    question,
+                    user_id: userId,
+                    team_id: teamId,
+                });
+                
+                const confidenceClass = result.confidence_score > 0.7 ? 'high' : 
+                                      result.confidence_score > 0.4 ? 'medium' : 'low';
+                
+                let citationsHtml = '';
+                if (result.citations && result.citations.length > 0) {
+                    citationsHtml = '<div class="citations"><h4>Цитати:</h4>';
+                    result.citations.forEach(citation => {
+                        citationsHtml += `<div class="citation">
+                            <strong>Релевантність: ${(citation.relevance_score * 100).toFixed(0)}%</strong><br>
+                            ${citation.content}
+                        </div>`;
+                    });
+                    citationsHtml += '</div>';
+                }
+                
+                let suggestionsHtml = '';
+                if (result.suggestions && result.suggestions.length > 0) {
+                    suggestionsHtml = '<div><h4>Пропозиції:</h4><ul>';
+                    result.suggestions.forEach(suggestion => {
+                        suggestionsHtml += `<li>${suggestion}</li>`;
+                    });
+                    suggestionsHtml += '</ul></div>';
+                }
+                
+                const html = `
+                    <div class="qa-answer">
+                        <h4>Відповідь:</h4>
+                        <p>${result.answer}</p>
+                        <span class="confidence ${confidenceClass}">
+                            Впевненість: ${(result.confidence_score * 100).toFixed(0)}%
+                        </span>
+                        ${citationsHtml}
+                        ${suggestionsHtml}
+                    </div>
+                `;
+                
+                showResult('qa-result', html, 'success');
+            } catch (error) {
+                showResult('qa-result', `Помилка: ${error.message}`, 'error');
+            }
+        }
+
+        async function generateLearningModule() {
+            const title = document.getElementById('learning-title').value;
+            const description = document.getElementById('learning-description').value;
+            const duration = parseInt(document.getElementById('learning-duration').value);
+            const teamId = document.getElementById('learning-team-id').value;
+            
+            if (!title || !teamId) {
+                showResult('learning-result', 'Будь ласка, заповніть назву та Team ID', 'error');
+                return;
+            }
+            
+            showLoading('learning-result');
+            
+            try {
+                const result = await apiCall('/learning/modules/generate', 'POST', {
+                    title,
+                    description,
+                    duration_minutes: duration,
+                    team_id: teamId,
+                });
+                
+                const html = `
+                    <div class="module-item">
+                        <div class="module-title">${result.title}</div>
+                        <div class="module-meta">
+                            <span>⏱️ ${result.duration_minutes} хвилин</span>
+                            <span>📝 ${result.quiz_count} питань</span>
+                        </div>
+                        <p>${result.description || 'Модуль створено успішно!'}</p>
+                        <p><strong>ID модуля:</strong> ${result.id}</p>
+                    </div>
+                `;
+                
+                showResult('learning-result', html, 'success');
+            } catch (error) {
+                showResult('learning-result', `Помилка: ${error.message}`, 'error');
+            }
+        }
+
+        async function createNote() {
+            const title = document.getElementById('memory-title').value;
+            const content = document.getElementById('memory-content').value;
+            const tags = document.getElementById('memory-tags').value.split(',').map(tag => tag.trim()).filter(tag => tag);
+            const priority = document.getElementById('memory-priority').value;
+            const userId = document.getElementById('memory-user-id').value;
+            const teamId = document.getElementById('memory-team-id').value;
+            
+            if (!content || !userId || !teamId) {
+                showResult('memory-result', 'Будь ласка, заповніть зміст, User ID та Team ID', 'error');
+                return;
+            }
+            
+            showLoading('memory-result');
+            
+            try {
+                const result = await apiCall('/memory/notes', 'POST', {
+                    title: title || undefined,
+                    content,
+                    tags: tags.length > 0 ? tags : undefined,
+                    priority,
+                    user_id: userId,
+                    team_id: teamId,
+                });
+                
+                const html = `
+                    <div class="note-item">
+                        <h4>${result.title || 'Без заголовка'}</h4>
+                        <p>${result.content}</p>
+                        <div class="note-meta">
+                            <span class="priority ${result.priority}">${result.priority}</span>
+                            <span>📅 ${new Date(result.created_at).toLocaleDateString()}</span>
+                            ${result.tags && result.tags.length > 0 ? `<span>🏷️ ${result.tags.join(', ')}</span>` : ''}
+                        </div>
+                        <p><strong>ID нотатки:</strong> ${result.id}</p>
+                    </div>
+                `;
+                
+                showResult('memory-result', html, 'success');
+            } catch (error) {
+                showResult('memory-result', `Помилка: ${error.message}`, 'error');
+            }
+        }
+
+        async function createTeam() {
+            const name = document.getElementById('setup-team-name').value;
+            const notionWorkspace = document.getElementById('setup-notion-workspace').value;
+            
+            if (!name) {
+                showResult('setup-result', 'Будь ласка, введіть назву команди', 'error');
+                return;
+            }
+            
+            showLoading('setup-result');
+            
+            try {
+                const result = await apiCall('/teams', 'POST', {
+                    name,
+                    notion_workspace_id: notionWorkspace || undefined,
+                });
+                
+                const html = `
+                    <div class="success">
+                        <h4>Команда створена успішно!</h4>
+                        <p><strong>Назва:</strong> ${result.name}</p>
+                        <p><strong>ID команди:</strong> ${result.id}</p>
+                        <p>Використовуйте цей ID для створення користувачів та роботи з API.</p>
+                    </div>
+                `;
+                
+                showResult('setup-result', html, 'success');
+            } catch (error) {
+                showResult('setup-result', `Помилка: ${error.message}`, 'error');
+            }
+        }
+
+        async function createUser() {
+            const email = document.getElementById('setup-user-email').value;
+            const name = document.getElementById('setup-user-name').value;
+            const teamId = document.getElementById('setup-user-team-id').value;
+            const role = document.getElementById('setup-user-role').value;
+            
+            if (!email || !name || !teamId) {
+                showResult('setup-result', 'Будь ласка, заповніть email, ім\'я та Team ID', 'error');
+                return;
+            }
+            
+            showLoading('setup-result');
+            
+            try {
+                const result = await apiCall('/users', 'POST', {
+                    email,
+                    name,
+                    team_id: teamId,
+                    role: role || undefined,
+                });
+                
+                const html = `
+                    <div class="success">
+                        <h4>Користувач створений успішно!</h4>
+                        <p><strong>Ім'я:</strong> ${result.name}</p>
+                        <p><strong>Email:</strong> ${result.email}</p>
+                        <p><strong>ID користувача:</strong> ${result.id}</p>
+                        <p>Використовуйте цей ID для роботи з API.</p>
+                    </div>
+                `;
+                
+                showResult('setup-result', html, 'success');
+            } catch (error) {
+                showResult('setup-result', `Помилка: ${error.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>
